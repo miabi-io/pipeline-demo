@@ -1,0 +1,25 @@
+apiVersion: miabi.io/v1
+kind: Pipeline
+metadata:
+  name: pl-web
+on:
+  push:
+    branches: [main]
+  manual: true
+versioning:
+  series: 1.x.x
+  bump: patch
+  bump_from_commits: true
+  floating_tags: [latest, "v{major}"]
+steps:
+  - name: test
+    image: golang:1.25-alpine
+    run: go vet ./... && go test ./...
+
+  - name: build
+    uses: build
+    build-args:
+      VERSION: ${MIABI_VERSION}
+
+  - name: deploy
+    uses: deploy
